@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Order & Payment - Velvet Brew">
+  <!-- Google Analytics placeholder: replace MEASUREMENT_ID -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=MEASUREMENT_ID"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','MEASUREMENT_ID');</script>
+  <title>Order - Velvet Brew</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <script src="https://js.stripe.com/v3/"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      background: linear-gradient(135deg, #0f0f0f 0%, #1a1a1a 100%);
+      color: #fff;
+      font-family: 'Poppins', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(10px);
+      padding: 15px 40px;
+      border-bottom: 1px solid rgba(212, 163, 115, 0.1);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    }
+    
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+    }
+    
+    .logo-circle {
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #f4d03f 0%, #d4a373 50%, #c9945c 100%);
+      color: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 16px;
+      box-shadow: 0 0 20px rgba(244, 208, 63, 0.4), inset 0 0 10px rgba(255,255,255,0.1);
+      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    
+    .logo:hover .logo-circle {
+      transform: scale(1.15) rotate(8deg);
+      box-shadow: 0 0 30px rgba(244, 208, 63, 0.6), inset 0 0 15px rgba(255,255,255,0.15);
+    }
+    
+    .logo h1 {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      background: linear-gradient(135deg, #d4a373 0%, #e6c89f 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    nav ul {
+      display: flex;
+      list-style: none;
+      gap: 40px;
+    }
+    
+    nav a {
+      color: #ccc;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 13px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      position: relative;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    
+    nav a::after {
+      content: '';
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      width: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #f4d03f 0%, #d4a373 50%, #c9945c 100%);
+      border-radius: 2px;
+      transform: translateX(-50%);
+      transition: width 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+      box-shadow: 0 0 0 rgba(244, 208, 63, 0.5);
+    }
+    
+    nav a:hover {
+      color: #f4d03f;
+      text-shadow: 0 0 10px rgba(244, 208, 63, 0.4);
+    }
+    
+    nav a:hover::after {
+      width: 100%;
+      box-shadow: 0 0 10px rgba(244, 208, 63, 0.6);
+    }
+    
+    main {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 40px 20px;
+    }
+    
+    .order-container {
+      background: rgba(20, 20, 20, 0.8);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(212, 163, 115, 0.2);
+      border-radius: 20px;
+      padding: 60px;
+      width: 100%;
+      max-width: 500px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+      animation: fadeInUp 0.8s ease-out;
+    }
+    
+    .order-container h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 48px;
+      margin-bottom: 10px;
+      text-align: center;
+      background: linear-gradient(135deg, #f4d03f 0%, #d4a373 50%, #e6c89f 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: 0 0 30px rgba(244, 208, 63, 0.3);
+    }
+    
+    .order-summary {
+      margin: 30px 0;
+      padding: 20px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(212, 163, 115, 0.2);
+      border-radius: 10px;
+    }
+    
+    .config-input {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(212,163,115,0.3);
+      border-radius: 8px;
+      color: #fff;
+      padding: 10px;
+      font-size: 14px;
+      width: 100%;
+      margin-bottom: 8px;
+    }
+    .config-input:focus {
+      outline: none;
+      background: rgba(255,255,255,0.1);
+      border-color: #d4a373;
+    }
+
+    /* Payment modal overlay + animations */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0,0,0,0.6);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 220ms ease;
+      z-index: 2000;
+    }
+
+    .overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-box {
+      width: 92%;
+      max-width: 520px;
+      background: rgba(20,20,20,0.95);
+      border: 1px solid rgba(212,163,115,0.12);
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 30px 70px rgba(0,0,0,0.6);
+      transform: translateY(12px) scale(0.98);
+      opacity: 0;
+      transition: transform 240ms cubic-bezier(.2,.9,.3,1), opacity 220ms ease;
+    }
+
+    .overlay.open .modal-box {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+    
+    .order-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid rgba(212, 163, 115, 0.1);
+    }
+    
+    .order-item:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+    
+    .item-name {
+      color: #ccc;
+      font-weight: 500;
+    }
+    
+    .item-price {
+      color: #d4a373;
+      font-weight: 600;
+    }
+    
+    .total {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 2px solid rgba(212, 163, 115, 0.3);
+      font-size: 18px;
+      font-weight: 700;
+    }
+    
+    .total-amount {
+      color: #d4a373;
+    }
+    
+    .btn {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, #f4d03f 0%, #d4a373 50%, #c9945c 100%);
+      color: #000;
+      border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 0 20px rgba(244, 208, 63, 0.3), 0 10px 30px rgba(212, 163, 115, 0.4);
+      margin-top: 20px;
+    }
+    
+    .btn:hover {
+      transform: translateY(-4px) scale(1.03);
+      box-shadow: 0 0 30px rgba(244, 208, 63, 0.5), 0 20px 50px rgba(212, 163, 115, 0.6);
+    }
+    
+    .btn:active {
+      transform: translateY(-2px);
+    }
+    
+    .empty-cart {
+      text-align: center;
+      padding: 40px 20px;
+      color: #999;
+    }
+    
+    .empty-cart p {
+      font-size: 16px;
+      margin-bottom: 20px;
+    }
+    
+    .back-btn {
+      background: transparent;
+      border: 2px solid #d4a373;
+      color: #d4a373;
+      padding: 10px 20px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      transition: all 0.3s ease;
+    }
+    
+    .back-btn:hover {
+      background: #d4a373;
+      color: #000;
+    }
+    
+    footer {
+      padding: 40px 20px;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.4) 0%, rgba(0, 0, 0, 0.8) 100%);
+      border-top: 1px solid rgba(244, 208, 63, 0.15);
+      text-align: center;
+      font-size: 14px;
+      color: #999;
+      font-weight: 300;
+      letter-spacing: 0.5px;
+    }
+    
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    @keyframes fadeInDown {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    @keyframes glowPulse {
+      0%, 100% {
+        box-shadow: 0 0 20px rgba(244, 208, 63, 0.2), 0 0 40px rgba(244, 208, 63, 0.1);
+      }
+      50% {
+        box-shadow: 0 0 30px rgba(244, 208, 63, 0.4), 0 0 60px rgba(244, 208, 63, 0.2);
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <nav>
+    <div class="logo">
+      <div class="logo-circle">VB</div>
+      <h1>Velvet Brew</h1>
+    </div>
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="menu.html">Menu</a></li>
+      <li><a href="order.html">Cart</a></li>
+      <li><a href="booking.html">Booking</a></li>
+      <li><a href="login.html">Login</a></li>
+      <li><a href="admin.html">Admin</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main>
+  <div class="order-container">
+    <h1>Your Order</h1>
+    <!-- configuration removed: fixed server URL and optional Stripe key now hardcoded -->
+    <!-- Payment overlay + modal -->
+    <div id="paymentOverlay" class="overlay" aria-hidden="true">
+      <div class="modal-box" id="paymentModal" role="dialog" aria-modal="true">
+        <h3 style="margin-bottom:10px; color:#e6c89f;">Card Payment</h3>
+
+        <!-- Stripe Elements section (shown when publishable key is saved) -->
+        <div id="stripeCardSection" style="display:none;">
+          <div style="margin-bottom:8px;"><input id="cardName" class="config-input" placeholder="Name on card" /></div>
+          <div id="card-element" style="margin-bottom:12px;"></div>
+        </div>
+
+        <!-- Manual card inputs fallback -->
+        <div id="manualCardSection" style="display:block;">
+          <div style="margin-bottom:8px;"><input id="manual_cardName" class="config-input" placeholder="Name on card" /></div>
+          <div style="margin-bottom:8px;"><input id="cardNumber" class="config-input" placeholder="Card number (16 digits)" maxlength="19" /></div>
+          <div style="display:flex; gap:8px; margin-bottom:8px;">
+            <input id="cardExp" class="config-input" placeholder="MM/YY" style="flex:1" maxlength="5" />
+            <input id="cardCvv" class="config-input" placeholder="CVV" style="width:100px" maxlength="4" />
+          </div>
+        </div>
+
+        <div style="display:flex; gap:8px;">
+          <button class="btn" id="payButton" onclick="processCardPayment()">Pay</button>
+          <button class="btn" style="background: transparent; border: 2px solid #d4a373; color: #d4a373;" onclick="closePaymentModal()">Cancel</button>
+        </div>
+        <div id="paymentMessage" style="color:#f0c68a; margin-top:10px; font-size:13px;"></div>
+      </div>
+    </div>
+    <div id="cartContent"></div>
+  </div>
+</main>
+
+<footer>
+  <p>&copy; 2026 Velvet Brew. All rights reserved.</p>
+</footer>
+
+<script>
+  // fixed endpoints – no user configuration
+  const SERVER_URL = 'http://localhost:4242';
+  const STRIPE_PUBLISHABLE_KEY = ''; // set here if you want Stripe (optional)
+
+  function loadCart() {
+    // prepare cart UI (no external payment keys required)
+    const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+    const container = document.getElementById('cartContent');
+    
+    if (cart.length === 0) {
+      container.innerHTML = `
+        <div class="empty-cart">
+          <p>Your cart is empty</p>
+          <a href="menu.html" style="text-decoration: none;"><button class="back-btn">Continue Shopping</button></a>
+        </div>
+      `;
+      return;
+    }
+    
+    let total = 0;
+    let cartHTML = '<div class="order-summary">';
+    
+    cart.forEach(item => {
+      total += item.price;
+      cartHTML += `
+        <div class="order-item">
+          <span class="item-name">${item.item}</span>
+          <span class="item-price">₹${item.price}</span>
+        </div>
+      `;
+    });
+    
+    cartHTML += `
+      <div class="total">
+        <span>Total:</span>
+        <span class="total-amount">₹${total}</span>
+      </div>
+    </div>
+    <button class="btn" onclick="payNow(${total})">Proceed to Payment</button>
+    <button class="btn" style="background: transparent; border: 2px solid #d4a373; color: #d4a373; margin-top: 10px;" onclick="window.location.href='menu.html'">Continue Shopping</button>
+    `;
+    
+    container.innerHTML = cartHTML;
+  }
+
+
+  
+  function payNow(amount) {
+    // Open the simple payment modal and set amount
+    window.pendingPaymentAmount = amount;
+    document.getElementById('paymentOverlay').classList.add('open');
+    document.getElementById('paymentOverlay').setAttribute('aria-hidden', 'false');
+    document.getElementById('payButton').textContent = 'Pay ₹' + amount;
+    document.getElementById('paymentMessage').textContent = '';
+    // toggle Stripe vs manual sections
+    const stripeSection = document.getElementById('stripeCardSection');
+    const manualSection = document.getElementById('manualCardSection');
+    if (STRIPE_PUBLISHABLE_KEY) {
+      stripeSection.style.display = 'block';
+      manualSection.style.display = 'none';
+    } else {
+      stripeSection.style.display = 'none';
+      manualSection.style.display = 'block';
+    }
+    // mount Stripe element if publishable key provided
+    if (!window.stripeMounted && STRIPE_PUBLISHABLE_KEY) {
+      try {
+        window.stripe = Stripe(STRIPE_PUBLISHABLE_KEY);
+        const elements = window.stripe.elements();
+        window.cardElement = elements.create('card', {hidePostalCode: true});
+        window.cardElement.mount('#card-element');
+        window.stripeMounted = true;
+      } catch (e) {
+        console.warn('Stripe init error', e);
+      }
+    }
+    // focus trap: save previously focused element and focus first input in modal
+    window._lastFocusedBeforeModal = document.activeElement;
+    const firstInput = document.getElementById('cardName') || document.getElementById('manual_cardName');
+    if (firstInput) {
+      setTimeout(()=> firstInput.focus(), 120);
+    }
+    // install focus trap
+    if (window._modalTrapHandler) document.removeEventListener('keydown', window._modalTrapHandler);
+    window._modalTrapHandler = function(e){
+      if (e.key !== 'Tab') return;
+      const modal = document.getElementById('paymentModal');
+      const focusable = Array.from(modal.querySelectorAll('a, button, input, textarea, select, [tabindex]:not([tabindex="-1"])')).filter(el => !el.disabled && el.offsetParent !== null);
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length -1];
+      if (e.shiftKey) { // shift + tab
+        if (document.activeElement === first) { e.preventDefault(); last.focus(); }
+      } else { // tab
+        if (document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    };
+    document.addEventListener('keydown', window._modalTrapHandler);
+  }
+  
+  function processPaymentSuccess(paymentId = 'DEMO_MODE') {
+    alert("✓ Payment Successful! Thank you for your order.\n\nOrder ID: " + Date.now());
+    
+    // Save order details
+    const orderData = {
+      orderId: Date.now(),
+      items: JSON.parse(localStorage.getItem('cart') || '[]'),
+      paymentId: paymentId,
+      timestamp: new Date().toISOString(),
+      email: localStorage.getItem('user') || ''
+    };
+    localStorage.setItem('order_' + Date.now(), JSON.stringify(orderData));
+    
+    // Clear cart
+    localStorage.setItem('cart', '[]');
+    
+    // Redirect to home
+    setTimeout(() => {
+      window.location.href = 'index.html';
+    }, 1500);
+  }
+
+  function closePaymentModal() {
+    document.getElementById('paymentOverlay').classList.remove('open');
+    document.getElementById('paymentOverlay').setAttribute('aria-hidden', 'true');
+    // remove focus trap and restore focus
+    if (window._modalTrapHandler) {
+      document.removeEventListener('keydown', window._modalTrapHandler);
+      window._modalTrapHandler = null;
+    }
+    if (window._lastFocusedBeforeModal) try { window._lastFocusedBeforeModal.focus(); } catch(e){}
+  }
+
+  async function processCardPayment() {
+    const msg = document.getElementById('paymentMessage');
+    const serverUrl = SERVER_URL;
+
+    // If Stripe publishable key provided, use Stripe Elements flow
+    if (STRIPE_PUBLISHABLE_KEY && window.cardElement) {
+      const billingName = document.getElementById('cardName').value.trim();
+      if (!billingName) { msg.textContent = 'Please enter the cardholder name.'; return; }
+      msg.textContent = 'Creating payment...';
+      document.getElementById('payButton').disabled = true;
+      // request payment intent from server (amount in paise)
+      try {
+        const metadata = {};
+      const userEmail = localStorage.getItem('user');
+      if (userEmail) metadata.email = userEmail;
+      const resp = await fetch(serverUrl + '/create-payment', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ amount: Math.round(window.pendingPaymentAmount * 100), currency: 'INR', metadata })
+        });
+        if (!resp.ok) {
+          const text = await resp.text().catch(()=>'<no body>');
+          msg.textContent = 'Server error: ' + resp.status + ' - ' + text;
+          console.error('create-payment failed', resp.status, text);
+          document.getElementById('payButton').disabled = false;
+          return;
+        }
+        const data = await resp.json();
+        console.log('create-payment response', data);
+        if (data.clientSecret) {
+          msg.textContent = 'Confirming card...';
+          const result = await window.stripe.confirmCardPayment(data.clientSecret, {
+            payment_method: { card: window.cardElement, billing_details: { name: billingName } }
+          });
+          if (result.error) {
+            msg.textContent = result.error.message || 'Payment failed';
+            document.getElementById('payButton').disabled = false;
+            console.error('Stripe confirm error', result.error);
+            return;
+          }
+          if (result.paymentIntent && result.paymentIntent.status === 'succeeded') {
+            processPaymentSuccess(result.paymentIntent.id);
+            closePaymentModal();
+          } else {
+            msg.textContent = 'Payment not completed.';
+            document.getElementById('payButton').disabled = false;
+          }
+        } else if (data.mock && data.paymentId) {
+          processPaymentSuccess(data.paymentId);
+          closePaymentModal();
+        } else {
+          msg.textContent = 'Server returned unexpected response.';
+          document.getElementById('payButton').disabled = false;
+          console.error('Unexpected create-payment response', data);
+        }
+      } catch (err) {
+        msg.textContent = 'Network/server error: ' + err.message;
+        console.error('create-payment fetch error', err);
+        document.getElementById('payButton').disabled = false;
+      }
+      return;
+    }
+
+    // Manual fallback: validate local inputs then call server for mock payment
+    const name = document.getElementById('manual_cardName').value.trim();
+    const number = document.getElementById('cardNumber').value.replace(/\s+/g, '');
+    const exp = document.getElementById('cardExp').value.trim();
+    const cvv = document.getElementById('cardCvv').value.trim();
+    if (!name || number.length < 12 || !/^[0-9]{12,19}$/.test(number) || !/^[0-9]{2}\/[0-9]{2}$/.test(exp) || !/^[0-9]{3,4}$/.test(cvv)) {
+      msg.textContent = 'Please enter valid card details.';
+      return;
+    }
+
+    msg.textContent = 'Processing payment...';
+    document.getElementById('payButton').disabled = true;
+    try {
+      const metadata = {};
+      const userEmail = localStorage.getItem('user');
+      if (userEmail) metadata.email = userEmail;
+      const resp = await fetch(serverUrl + '/create-payment', {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ amount: Math.round(window.pendingPaymentAmount * 100), currency: 'INR', metadata })
+      });
+      if (!resp.ok) {
+        const text = await resp.text().catch(()=>'<no body>');
+        msg.textContent = 'Server error: ' + resp.status + ' - ' + text;
+        document.getElementById('payButton').disabled = false;
+        console.error('create-payment failed', resp.status, text);
+        return;
+      }
+      const data = await resp.json();
+      if (data.mock && data.paymentId) {
+        processPaymentSuccess(data.paymentId);
+        closePaymentModal();
+      } else if (data.clientSecret) {
+        msg.textContent = 'Server returned clientSecret. Please add Stripe publishable key to complete payment.';
+        document.getElementById('payButton').disabled = false;
+      } else {
+        msg.textContent = 'Payment error from server.';
+        document.getElementById('payButton').disabled = false;
+        console.error('Unexpected create-payment response', data);
+      }
+    } catch (err) {
+      msg.textContent = 'Network/server error: ' + err.message;
+      console.error('create-payment fetch error', err);
+      document.getElementById('payButton').disabled = false;
+    }
+  }
+
+  // Overlay click and ESC handling
+  document.addEventListener('click', function(e) {
+    const overlay = document.getElementById('paymentOverlay');
+    if (!overlay) return;
+    if (overlay.classList.contains('open') && e.target === overlay) {
+      closePaymentModal();
+    }
+  });
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closePaymentModal();
+  });
+
+  // input formatting helpers
+  function formatCardNumber(e) {
+    const el = e.target;
+    let v = el.value.replace(/\D/g, '').slice(0,19);
+    v = v.replace(/(.{4})/g, '$1 ').trim();
+    el.value = v;
+  }
+  function formatExp(e) {
+    const el = e.target;
+    let v = el.value.replace(/\D/g, '').slice(0,4);
+    if (v.length >= 3) v = v.slice(0,2) + '/' + v.slice(2);
+    el.value = v;
+  }
+  document.getElementById('cardNumber').addEventListener('input', formatCardNumber);
+  document.getElementById('cardExp').addEventListener('input', formatExp);
+  document.getElementById('cardCvv').addEventListener('input', function(e){ e.target.value = e.target.value.replace(/\D/g,'').slice(0,4); });
+  // ensure stripe name input exists listener
+  const manualName = document.getElementById('manual_cardName'); if (manualName) manualName.addEventListener('input', function(){});
+
+  // initialize UI state
+  // determine which payment section to show initially
+  (function(){
+    const stripeSection = document.getElementById('stripeCardSection');
+    const manualSection = document.getElementById('manualCardSection');
+    if (STRIPE_PUBLISHABLE_KEY) {
+      stripeSection.style.display = 'block';
+      manualSection.style.display = 'none';
+    } else {
+      stripeSection.style.display = 'none';
+      manualSection.style.display = 'block';
+    }
+  })();
+  
+  loadCart();
+</script>
+
+</body>
+</html>

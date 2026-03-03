@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Velvet Brew - Your connected cafe experience">
+  <title>Velvet Brew</title>
+  <!-- Google Analytics placeholder: replace MEASUREMENT_ID with real ID -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=MEASUREMENT_ID"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'MEASUREMENT_ID');
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    html {
+      scroll-behavior: smooth;
+    }
+    
+    body {
+      background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #0f0f0f 100%);
+      color: #fff;
+      line-height: 1.8;
+      font-family: 'Poppins', sans-serif;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: 
+        radial-gradient(circle at 20% 80%, rgba(212, 163, 115, 0.03) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(212, 163, 115, 0.02) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: -1;
+    }
+    
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(10px);
+      padding: 15px 40px;
+      border-bottom: 1px solid rgba(212, 163, 115, 0.1);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    }
+    
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+    }
+    
+    .logo-circle {
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #f4d03f 0%, #d4a373 50%, #c9945c 100%);
+      color: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 16px;
+      box-shadow: 0 0 20px rgba(212, 163, 115, 0.4), inset 0 0 10px rgba(255,255,255,0.1);
+      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+    }
+
+    .logo:hover .logo-circle {
+      transform: scale(1.15) rotate(8deg);
+      box-shadow: 0 0 30px rgba(212, 163, 115, 0.6), inset 0 0 15px rgba(255,255,255,0.15);
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      background: linear-gradient(135deg, #d4a373 0%, #e6c89f 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    nav ul {
+      display: flex;
+      list-style: none;
+      gap: 40px;
+    }
+    
+    nav a {
+      color: #bbb;
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 14px;
+      letter-spacing: 0.7px;
+      position: relative;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+    }
+
+    nav a::before {
+      content: '';
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      width: 0;
+      height: 2px;
+      background: linear-gradient(90deg, #f4d03f 0%, #d4a373 100%);
+      transition: all 0.4s ease;
+      transform: translateX(-50%);
+    }
+
+    nav a:hover {
+      color: #f4d03f;
+      text-shadow: 0 0 10px rgba(244, 208, 63, 0.3);
+    }
+
+    nav a:hover::before {
+    }
+    
+    main {
+      min-height: calc(100vh - 200px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 80px 20px;
+      text-align: center;
+      max-width: 1400px;
+      margin: 0 auto;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    main::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 800px;
+      height: 800px;
+      background: radial-gradient(circle, rgba(244, 208, 63, 0.08) 0%, transparent 70%);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      animation: floatSlow 25s ease-in-out infinite;
+      z-index: 0;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translate(-50%, -50%) translateY(0px) scale(1); }
+      50% { transform: translate(-50%, -50%) translateY(-40px) scale(1.05); }
+    }
+    
+    main h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 72px;
+      font-weight: 700;
+      margin-bottom: 20px;
+      letter-spacing: -1px;
+      line-height: 1.2;
+      background: linear-gradient(135deg, #fff 0%, #d4a373 50%, #fff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: fadeInDown 0.8s ease-out;
+    }
+    
+    main > p {
+      font-size: 20px;
+      color: #aaa;
+      margin-bottom: 50px;
+      font-weight: 300;
+      letter-spacing: 1px;
+      animation: fadeInUp 0.8s ease-out 0.2s both;
+    }
+    
+    .btn {
+      background: linear-gradient(135deg, #f4d03f 0%, #d4a373 50%, #c9945c 100%);
+      color: #000;
+      border: none;
+      padding: 16px 50px;
+      font-size: 16px;
+      border-radius: 50px;
+      cursor: pointer;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 0 20px rgba(244, 208, 63, 0.3), 0 10px 30px rgba(212, 163, 115, 0.4);
+      position: relative;
+      overflow: hidden;
+      animation: fadeInUp 0.8s ease-out 0.4s both;
+      text-transform: uppercase;
+    }
+    
+    .btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: rgba(255, 255, 255, 0.3);
+      transition: left 0.4s ease;
+    }
+    
+    .btn:hover {
+      transform: translateY(-4px) scale(1.03);
+      box-shadow: 0 0 30px rgba(244, 208, 63, 0.5), 0 20px 50px rgba(212, 163, 115, 0.6);
+    }
+    
+    .btn:hover::before {
+      left: 100%;
+    }
+    
+    .btn:active {
+      transform: translateY(-1px) scale(1);
+    }
+    
+    footer {
+      padding: 40px 20px;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.4) 0%, rgba(0, 0, 0, 0.8) 100%);
+      border-top: 1px solid rgba(244, 208, 63, 0.15);
+      text-align: center;
+      font-size: 13px;
+      color: #aaa;
+      font-weight: 300;
+      letter-spacing: 0.8px;
+    }
+    
+    @keyframes fadeInDown {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    @keyframes fadeInDown {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    @keyframes glowPulse {
+      0%, 100% {
+        box-shadow: 0 0 20px rgba(244, 208, 63, 0.2), 0 0 40px rgba(244, 208, 63, 0.1);
+      }
+      50% {
+        box-shadow: 0 0 30px rgba(244, 208, 63, 0.4), 0 0 60px rgba(244, 208, 63, 0.2);
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <nav>
+    <div class="logo">
+      <div class="logo-circle">VB</div>
+      <h1>Velvet Brew</h1>
+    </div>
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="menu.html">Menu</a></li>
+      <li><a href="order.html">Cart</a></li>
+      <li><a href="booking.html">Booking</a></li>
+      <li><a href="login.html">Login</a></li>
+      <li><a href="admin.html">Admin</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main>
+  <h1>Welcome to Velvet Brew</h1>
+  <p>Your connected cafe experience</p>
+  <a href="menu.html"><button class="btn">Explore Menu</button></a>
+</main>
+
+<footer>
+  <p>&copy; 2026 Velvet Brew. All rights reserved.</p>
+</footer>
+
+<script>
+  // LOGIN SYSTEM
+  function login(email) {
+    if (!email) {
+      alert('Please enter an email');
+      return;
+    }
+    localStorage.setItem('user', email);
+    alert('Logged In');
+  }
+
+  // CART SYSTEM
+  function addToCart(item, price) {
+    if (!item || !price) {
+      alert('Invalid item or price');
+      return;
+    }
+    const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+    cart.push({ item, price, addedAt: new Date().toISOString() });
+    localStorage.setItem('cart', JSON.stringify(cart));
+    alert('Added to cart');
+  }
+
+  // BOOKING SYSTEM
+  function book(name, date) {
+    if (!name || !date) {
+      alert('Please enter name and date');
+      return;
+    }
+    const bookings = JSON.parse(localStorage.getItem('bookings') || '[]');
+    bookings.push({ name, date, bookedAt: new Date().toISOString() });
+    localStorage.setItem('bookings', JSON.stringify(bookings));
+    alert('Table booked');
+  }
+</script>
+
+</body>
+</html>
